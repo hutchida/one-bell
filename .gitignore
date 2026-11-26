@@ -1,0 +1,29 @@
+# Netlify local state
+.netlify
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temp and local test artifacts
+tmp/
+temp/
+*.tmp
+*.log
+*.bak
+test-artifacts/
+playwright-report/
+test-results/
+*.orig
+
+# Dependencies and env
+node_modules/
+.env
+.env.*

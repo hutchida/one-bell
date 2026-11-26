@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="One Bell">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>20 Minutes. One Bell. — Animated week</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1d2430; --muted:#6b7280; --line:#e4ded2;
+    --bell:#e4572e; --bell-dark:#a83a1c; --accent:#e4572e; --soft:#fbe9e2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 6px calc(18px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.05;font-weight:800}
+  header h1 span{color:var(--accent)}
+  header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;max-width:760px;margin:0 auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .tab small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:1px}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab[aria-selected="true"] small{color:#cbd5e1}
+  main{max-width:760px;margin:0 auto;padding:14px calc(14px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+  .panel{display:none}
+  .panel.on{display:block}
+  .dayhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 2px 12px}
+  .dayhead h2{margin:0;font-size:24px;letter-spacing:-.01em}
+  .dayhead .focus{color:var(--muted);font-size:14px;margin-top:2px}
+  .pill{font-size:11px;font-weight:700;letter-spacing:.06em;background:var(--ink);color:#fff;border-radius:6px;padding:5px 8px;white-space:nowrap}
+  .rule{background:var(--soft);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+  .rule b{display:block;font-size:12px;letter-spacing:.06em;color:var(--bell-dark);margin-bottom:2px}
+  .timer{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;flex-wrap:wrap}
+  .timer .clock{font-variant-numeric:tabular-nums;font-size:30px;font-weight:800;min-width:96px}
+  .timer button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;background:#ece6da;color:var(--ink)}
+  .timer button.go{background:var(--ink);color:#fff}
+  .timer .rounds{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .timer .rounds b{font-size:22px;color:var(--ink);min-width:20px;text-align:center}
+  h3.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .card svg{display:block;width:100%;height:auto;max-height:250px;background:linear-gradient(#fffdf8,#f7f3ea)}
+  .card .txt{padding:10px 14px 14px}
+  .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card h4{margin:0;font-size:17px}
+  .card .reps{font-weight:800;color:var(--accent);font-size:14px;white-space:nowrap}
+  .card p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#374151}
+  .card .num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:22px;margin-right:6px;vertical-align:2px}
+  .warm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .warm .card h4{font-size:15px}
+  .tip{background:var(--card);border:1px dashed #cfc6b5;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-top:14px}
+  .tip b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  ul.opts{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+  .keepawake{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .keepawake[hidden]{display:none}
+  .keepawake .dot{width:9px;height:9px;border-radius:50%;background:#c9c2b3;flex:0 0 auto}
+  .keepawake .st{font-weight:800;min-width:20px;text-align:left;color:var(--muted)}
+  .keepawake[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .keepawake[aria-pressed="true"] .dot{background:var(--accent);box-shadow:0 0 0 3px rgba(228,87,46,.3)}
+  .keepawake[aria-pressed="true"] .st{color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>20 Minutes. <span>One Bell.</span></h1>
+  <p>Garrett Merrill's weekly plan, with every move animated. Tap a day.</p>
+  <button type="button" class="keepawake" id="keepAwake" aria-pressed="false" hidden><span class="dot" aria-hidden="true"></span>Keep screen on <span class="st">Off</span></button>
+</header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main id="main"></main>
+
+<script>
+/* ================= Stick-figure engine ================= */
+const G = 185;                                   // floor line
+const LEN = {T:45,N:7,HR:9,UA:24,FA:22,TH:34,SH:36};
+const R = Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],
+      mul=(a,k)=>[a[0]*k,a[1]*k], vlen=a=>Math.hypot(a[0],a[1]),
+      norm=a=>{const l=vlen(a)||1;return [a[0]/l,a[1]/l]},
+      lerp=(a,b,t)=>a+(b-a)*t, lerp2=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)],
+      mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+
+function ik(A,B,l1,l2,mode,cx){
+  const v=sub(B,A), d=vlen(v);
+  const dd=Math.min(Math.max(d,Math.abs(l1-l2)+.01),l1+l2-.01);
+  const base=Math.atan2(v[1],v[0]);
+  const a=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dd*dd-l2*l2)/(2*l1*dd))));
+  const j1=add(A,[l1*Math.cos(base+a),l1*Math.sin(base+a)]);
+  const j2=add(A,[l1*Math.cos(base-a),l1*Math.sin(base-a)]);
+  let J = mode==='out' ? (Math.abs(j1[0]-cx)>=Math.abs(j2[0]-cx)?j1:j2) : (mode>0?j1:j2);
+  const E = add(A,mul([Math.cos(base),Math.sin(base)],dd));
+  return [J,E];
+}
+function resolve(spec,sh,fwd,down){
+  if(!spec) return null;
+  if(Array.isArray(spec)) return spec;
+  return add(sh,add(mul(fwd,spec.s[0]),mul(down,spec.s[1])));
+}
+function solve(p,view){
+  const front=view==='front';
+  const a=(p.t||0)*R, up=[Math.sin(a),-Math.cos(a)], fwd=[Math.cos(a),Math.sin(a)], down=[-up[0],-up[1]];
+  const sw=p.sw!=null?p.sw:(front?13:0), hw=front?8:0;
+  const sc=add(p.hip,mul(up,LEN.T)), sh=p.sh||[0,0];
+  const sL=add(sc,mul(fwd,-sw)); sL[1]-=sh[0];
+  const sR=add(sc,mul(fwd,sw));  sR[1]-=sh[1];
+  const hpL=add(p.hip,mul(fwd,-hw)), hpR=add(p.hip,mul(fwd,hw));
+  const ha=a+(p.hd||0)*R, hu=[Math.sin(ha),-Math.cos(ha)];
+  const neck=add(sc,mul(hu,LEN.N)), head=add(sc,mul(hu,LEN.N+LEN.HR));
+  const armMode=front?'out':1, legMode=front?'out':-1;
+  const arm=(s,hs,es)=>{const H=resolve(hs,s,fwd,down),E=resolve(es,s,fwd,down);return E?[E,H]:ik(s,H,LEN.UA,LEN.FA,armMode,sc[0]);};
+  const leg=(h,fs,ks)=>{const F=resolve(fs,h,fwd,down),K=resolve(ks,h,fwd,down);return K?[K,F]:ik(h,F,LEN.TH,LEN.SH,legMode,p.hip[0]);};
+  const [eL,hL]=arm(sL,p.hL,p.eL), [eR,hR]=arm(sR,p.hR,p.eR);
+  const [kL,fL]=leg(hpL,p.fL,p.kL), [kR,fR]=leg(hpR,p.fR,p.kR);
+  let bell=null;
+  if(p.b){
+    const h = p.b==='C'?mid(hL,hR): p.b==='L'?hL: p.b==='R'?hR: p.b;
+    let o;
+    if(p.bo==='arm'){
+      const s0 = p.b==='C'?mid(sL,sR): p.b==='L'?sL:sR;
+      o = mul(norm(sub(h,s0)),10);
+    } else o = p.bo||[0,9];
+    bell={h,o,z:p.bz!=null?p.bz:1};
+  }
+  return {view,sc,sL,sR,hpL,hpR,neck,head,eL,hL,eR,hR,kL,fL,kR,fR,bell,az:p.az||0};
+}
+function mixSpec(a,b,wa,wb,t){
+  if(Array.isArray(a)&&Array.isArray(b)) return lerp2(a,b,t);
+  if(a&&b&&a.s&&b.s) return {s:lerp2(a.s,b.s,t)};
+  return lerp2(wa,wb,t);
+}
+function polar(a,b,t){
+  const la=vlen(a),lb=vlen(b); let aa=Math.atan2(a[1],a[0]), ab=Math.atan2(b[1],b[0]);
+  let d=ab-aa; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+  const an=aa+d*t, l=lerp(la,lb,t); return [Math.cos(an)*l,Math.sin(an)*l];
+}
+function mixPose(A,B,SA,SB,t,view){
+  const def=view==='front'?13:0, P={};
+  P.hip=lerp2(A.hip,B.hip,t); P.t=lerp(A.t||0,B.t||0,t); P.hd=lerp(A.hd||0,B.hd||0,t);
+  P.sh=lerp2(A.sh||[0,0],B.sh||[0,0],t);
+  if(A.sw!=null||B.sw!=null) P.sw=lerp(A.sw??def,B.sw??def,t);
+  for(const k of ['hL','hR','fL','fR']) P[k]=mixSpec(A[k],B[k],SA[k],SB[k],t);
+  for(const k of ['eL','eR','kL','kR']){
+    if(!A[k]&&!B[k]) continue;
+    if(A[k]&&B[k]) P[k]=mixSpec(A[k],B[k],SA[k],SB[k],t);
+    else P[k]=lerp2(SA[k],SB[k],t);
+  }
+  if(SA.bell&&SB.bell){
+    P.b = (A.b===B.b && typeof A.b==='string') ? A.b : lerp2(SA.bell.h,SB.bell.h,t);
+    P.bo = polar(SA.bell.o,SB.bell.o,t);
+    P.bz = t<.5?SA.bell.z:SB.bell.z;
+  }
+  P.az = t<.5?(A.az||0):(B.az||0);
+  return P;
+}
+
+/* ---- drawing ---- */
+const INK='#1d2430', FAR='#9aa5b4';
+const f1=n=>n.toFixed(1);
+const pl=(pts,c,w)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function legSVG(S,hp,k,f,c,side){
+  let foot;
+  if(S.view==='front') foot=add(f,[side*6,0]);
+  else { const d=norm(sub(f,k)); foot=add(f,mul([d[1],-d[0]],8)); }
+  return pl([hp,k,f,foot],c,6.5);
+}
+function armSVG(s,e,h,c){ return pl([s,e,h],c,6)+`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="3.6" fill="${c}"/>`; }
+function bellSVG(b){
+  if(!b) return '';
+  const c=add(b.h,b.o), ring=add(b.h,mul(b.o,.12));
+  return `<circle cx="${f1(ring[0])}" cy="${f1(ring[1])}" r="5.6" fill="none" stroke="${'#7a2a14'}" stroke-width="2.6"/>`+
+         `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="8.6" fill="var(--bell)" stroke="#7a2a14" stroke-width="1.6"/>`+
+         `<circle cx="${f1(c[0]-2.6)}" cy="${f1(c[1]-2.6)}" r="2.2" fill="#ffffff" opacity=".45"/>`;
+}
+function propsSVG(props,time){
+  let s='';
+  for(const p of props||[]){
+    if(p==='chair'){
+      s+=`<g stroke="#b9ad97" stroke-width="4" stroke-linecap="round" fill="none">
+        <line x1="50" y1="141" x2="90" y2="141"/><line x1="54" y1="141" x2="54" y2="${G}"/>
+        <line x1="86" y1="141" x2="86" y2="${G}"/><line x1="52" y1="141" x2="50" y2="96"/></g>`;
+    }
+    if(p==='mat'){ s+=`<rect x="18" y="${G-2}" width="170" height="4" rx="2" fill="#d9cfbf"/>`; }
+    if(p==='zzz'){
+      for(let i=0;i<3;i++){
+        const ph=((time/1600)+i/3)%1;
+        s+=`<text x="${f1(48+ph*28+i*2)}" y="${f1(160-ph*55)}" font-size="${f1(10+ph*8)}" font-weight="700" fill="#94a3b8" opacity="${f1(1-ph)}">z</text>`;
+      }
+    }
+    if(p==='arrows'){
+      const ph=(time/900)%1;
+      s+=`<g opacity="${f1(.25+.5*(1-ph))}" fill="#94a3b8"><path d="M${f1(20+ph*20)} 60 l10 6 l-10 6z"/><path d="M${f1(20+ph*20)} 90 l10 6 l-10 6z"/></g>`;
+    }
+  }
+  return s;
+}
+function drawSkel(S,props,time){
+  const front=S.view==='front', lc=front?INK:FAR;
+  let s=`<line x1="0" y1="${G+4}" x2="200" y2="${G+4}" stroke="#d8d0c2" stroke-width="2"/>`;
+  s+=propsSVG(props,time);
+  const torso = front
+    ? pl([S.hpL,S.hpR],INK,7)+pl([mid(S.hpL,S.hpR),S.sc,S.neck],INK,8)+pl([S.sL,S.sR],INK,7)
+    : pl([mid(S.hpL,S.hpR),S.sc,S.neck],INK,8)+(vlen(sub(S.sL,S.sR))>1?pl([S.sL,S.sR],INK,6):'');
+  const head=`<circle cx="${f1(S.head[0])}" cy="${f1(S.head[1])}" r="${LEN.HR}" fill="${INK}"/>`;
+  const armL=armSVG(S.sL,S.eL,S.hL,lc), armR=armSVG(S.sR,S.eR,S.hR,INK);
+  const legL=legSVG(S,S.hpL,S.kL,S.fL,lc,-1), legR=legSVG(S,S.hpR,S.kR,S.fR,INK,1);
+  const behind=S.bell&&S.bell.z<0;
+  if(behind) s+=bellSVG(S.bell);
+  if(S.az<0) s+=armL+armR;
+  s+=legL;
+  if(S.az>=0 && !front) s+=armL;
+  s+=torso+head+legR;
+  if(S.az>=0){ s+= front ? armL+armR : armR; }
+  if(!behind) s+=bellSVG(S.bell);
+  return s;
+}
+
+/* ---- timeline ---- */
+const ease=t=>-(Math.cos(Math.PI*t)-1)/2;
+function prep(ex){
+  const frames=ex.frames.map(f=>Object.assign({},ex.base,f));
+  const solved=frames.map(f=>solve(f,ex.view));
+  const segs=[]; let total=0;
+  frames.forEach((f,i)=>{
+    const h=f.h??150, nxt=(i+1)%frames.length, d=frames[nxt].d??700;
+    segs.push({type:'hold',i,start:total,dur:h}); total+=h;
+    segs.push({type:'move',i,j:nxt,start:total,dur:d}); total+=d;
+  });
+  return {ex,frames,solved,segs,total};
+}
+function frameAt(P,time){
+  const tt=time%P.total;
+  for(const s of P.segs){
+    if(tt<s.start+s.dur){
+      if(s.type==='hold') return P.solved[s.i];
+      const k=ease((tt-s.start)/s.dur);
+      const pose=mixPose(P.frames[s.i],P.frames[s.j],P.solved[s.i],P.solved[s.j],k,P.ex.view);
+      return solve(pose,P.ex.view);
+    }
+  }
+  return P.solved[0];
+}
+
+/* ================= Poses ================= */
+const SB = {hip:[100,116],t:0,fL:[97,G],fR:[103,G],hL:{s:[0,45]},hR:{s:[2,45]}};          // standing, side
+const FB = {hip:[100,116],t:0,fL:[91,G],fR:[109,G],hL:{s:[0,45]},hR:{s:[0,45]}};          // standing, front
+const LB = {hip:[112,176],t:-90,fL:[137,184],fR:[141,184],hL:[92,182],hR:[94,182]};       // lying on back, knees bent
+const PL = {hip:[88,158],t:67,fL:[23.2,G],fR:[23.6,G],hL:[128,184],hR:[131,184],hd:-8};        // plank
+const GOB = {hL:{s:[9,2]},hR:{s:[11,2]},b:'C',bo:[0,9]};                                   // goblet hold
+
+// halo key positions (front view)
+const H_FRONT={hL:[96,72],hR:[104,72],eL:[85,95],eR:[115,95],b:'C',bo:[0,-10],bz:1,az:0};
+const H_LEFT ={hL:[79,48],hR:[85,46],eL:[70,72],eR:[95,72],b:'C',bo:[0,-10],bz:1,az:0,d:450};
+const H_BACK ={hL:[96,42],hR:[104,42],eL:[76,52],eR:[124,52],b:'C',bo:[0,-10],bz:-1,az:-1,d:450};
+const H_RIGHT={hL:[115,46],hR:[121,48],eL:[105,72],eR:[130,72],b:'C',bo:[0,-10],bz:1,az:0,d:450};
+
+const EX = {
+  jacks:{view:'front',base:FB,frames:[
+    {h:60},
+    {hip:[100,113],fL:[74,G],fR:[126,G],hL:[76,26],hR:[124,26],d:320,h:60},
+  ]},
+  pushup:{view:'side',base:PL,frames:[
+    {h:150},
+    {hip:[91.6,170],t:78,d:650,h:100},
+  ]},
+
+  /* Monday */
+  pullover:{vb:'0 105 200 92',view:'side',base:{...LB,b:'C',bo:[0,9]},props:['mat'],frames:[
+    {hL:[70,131],hR:[72,131],h:350},
+    {hL:[27,172],hR:[29,172],bo:[-9,1],d:1500,h:250},
+    {hL:[70,131],hR:[72,131],d:1300},
+  ]},
+  curlHalo:{view:'front',base:FB,frames:[
+    {hL:[96,113],hR:[104,113],eL:[86,94],eR:[114,94],b:'C',bo:[0,9],h:250},
+    {...H_FRONT,d:700,h:150},
+    H_LEFT,H_BACK,H_RIGHT,
+    {...H_FRONT,d:450,h:150},
+    {hL:[96,113],hR:[104,113],eL:[86,94],eR:[114,94],b:'C',bo:[0,9],d:800},
+  ]},
+  dip:{vb:'0 68 200 129',view:'side',base:{fL:[146,G],fR:[151,G],hL:[83,140],hR:[86,140],t:-8,hd:8},props:['chair'],frames:[
+    {hip:[94,141],h:250},
+    {hip:[96,163],d:1000,h:150},
+    {hip:[94,141],d:800},
+  ]},
+  throwOver:{view:'front',base:{...FB,bz:1},frames:[
+    {b:[80,98],hL:[80,98],hR:[116,113],bo:[0,9],h:250},
+    {b:[100,56],hL:[88,86],hR:[112,86],bo:[0,-9],d:420,h:0},
+    {b:[120,98],hR:[120,98],hL:[84,113],bo:[0,9],d:420,h:300},
+    {b:[100,56],hL:[88,86],hR:[112,86],bo:[0,-9],d:420,h:0},
+  ]},
+  hornCurl:{view:'side',base:{...SB,b:'C',eL:[99,95],eR:[101,95]},frames:[
+    {hL:[103,117],hR:[105,117],bo:[2,9],h:200},
+    {hL:[110,76],hR:[112,76],bo:[3,9],d:900,h:250},
+    {hL:[103,117],hR:[105,117],bo:[2,9],d:1100},
+  ]},
+
+  /* Tuesday */
+  row:{vb:'0 72 200 125',view:'side',base:{hip:[84,124],t:60,fL:[97,G],fR:[103,G],hL:[107,146],b:'R',bo:[0,9]},frames:[
+    {hR:[123,147],h:250},
+    {hR:[103,118],d:800,h:250},
+    {hR:[123,147],d:900},
+  ]},
+  deadlift:{view:'side',base:{fL:[97,G],fR:[103,G],b:'C',bo:[0,9]},frames:[
+    {hip:[80,138],t:65,hL:[105,163],hR:[107,163],h:300},
+    {hip:[100,116],t:0,hL:{s:[3,44]},hR:{s:[5,44]},d:1100,h:300},
+    {hip:[80,138],t:65,hL:[105,163],hR:[107,163],d:1100},
+  ]},
+  ballisticRow:{vb:'0 72 200 125',view:'side',base:{fL:[97,G],fR:[103,G],hL:[107,146],b:'R',bo:[0,9]},frames:[
+    {hip:[82,128],t:66,hR:[124,154],h:150},
+    {hip:[87,121],t:54,hR:[104,113],d:330,h:120},
+    {hip:[82,128],t:66,hR:[124,154],d:650},
+  ]},
+  shrug:{view:'front',base:{...FB,hL:{s:[0,45]},hR:{s:[0,45]},b:'R',bo:[0,9]},frames:[
+    {sh:[0,0],h:250},
+    {sh:[0,9],d:500,h:450},
+    {sh:[0,0],d:600},
+  ]},
+  goodMorning:{view:'side',base:{...SB,...GOB,hd:0},frames:[
+    {h:250},
+    {hip:[84,122],t:72,hd:-18,d:1300,h:200},
+    {hip:[100,116],t:0,hd:0,d:1200},
+  ]},
+  renegade:{vb:'0 100 200 97',view:'side',base:{...PL,b:'R',bo:[0,9]},frames:[
+    {hR:[132,166],h:250},
+    {hR:[108,148],d:650,h:250},
+    {hR:[132,166],d:750},
+  ]},
+
+  /* Thursday */
+  floorPress:{vb:'0 105 200 92',view:'side',base:{...LB,hL:[92,182],eL:[80,183],b:'R'},props:['mat'],frames:[
+    {hR:[87,160],eR:[85,182],bo:[-7,4],h:300},
+    {hR:[70,131],bo:[-7,4],d:800,h:250},
+    {hR:[87,160],eR:[85,182],bo:[-7,4],d:1000},
+  ]},
+  hornLift:{view:'side',base:{...SB,b:'C'},frames:[
+    {hL:[104,113],hR:[106,113],bo:[1,9],h:200},
+    {hL:[143,73],hR:[145,73],bo:[3,9],d:1000,h:300},
+    {hL:[104,113],hR:[106,113],bo:[1,9],d:1000},
+  ]},
+  liftoff:{vb:'0 100 200 97',view:'side',base:{...PL,hR:[132,166],b:'R',bo:[0,9]},frames:[
+    {h:150},
+    {hip:[91.6,170],t:78,d:900,h:150},
+    {hip:[88,158],t:67,d:700,h:100},
+    {hL:[124,158],d:400,h:350},
+    {hL:[128,184],d:400},
+  ]},
+  halo:{view:'front',base:FB,frames:[
+    {...H_FRONT,h:200},H_LEFT,H_BACK,H_RIGHT,
+    {...H_FRONT,d:450,h:250},
+    H_RIGHT,H_BACK,H_LEFT,
+    {...H_FRONT,d:450,h:200,_dup:1},
+  ]},
+  press:{view:'side',base:{...SB,b:'R'},frames:[
+    {hR:[107,74],bo:[-5,6],h:300},
+    {hR:[102,26],bo:[-6,5],d:700,h:300},
+    {hR:[107,74],bo:[-5,6],d:900},
+  ]},
+
+  /* Friday */
+  swing:{view:'side',base:{fL:[96,G],fR:[104,G],b:'C',bo:'arm'},frames:[
+    {hip:[80,132],t:62,hL:[94,150],hR:[96,150],h:100},
+    {hip:[96,118],t:15,hL:[128,110],hR:[130,110],d:320,h:0},
+    {hip:[100,116],t:-3,hL:[142,80],hR:[144,80],d:260,h:160},
+    {hip:[96,118],t:15,hL:[128,110],hR:[130,110],d:300,h:0},
+  ]},
+  highPull:{view:'side',base:{fL:[96,G],fR:[104,G],b:'R'},frames:[
+    {hip:[80,132],t:62,hR:[96,150],hL:[104,146],bo:'arm',h:100},
+    {hip:[97,117],t:10,hR:[126,106],hL:{s:[2,45]},bo:'arm',d:320,h:0},
+    {hip:[100,116],t:-2,hR:[121,79],eR:[93,70],hL:{s:[2,45]},bo:[5,7],d:260,h:200},
+    {hip:[97,117],t:10,hR:[126,106],hL:{s:[2,45]},bo:'arm',d:300,h:0},
+  ]},
+  situpPress:{vb:'0 52 200 145',view:'side',base:{...LB,b:'C'},props:['mat'],frames:[
+    {hL:{s:[10,3]},hR:{s:[12,3]},bo:[2,-8],h:250},
+    {t:-14,hL:{s:[10,3]},hR:{s:[12,3]},bo:[6,3],d:1000,h:100},
+    {t:-12,hL:{s:[1,-46]},hR:{s:[3,-46]},bo:[-4,-8],d:550,h:300},
+    {t:-14,hL:{s:[10,3]},hR:{s:[12,3]},bo:[6,3],d:550,h:50},
+    {t:-90,hL:{s:[10,3]},hR:{s:[12,3]},bo:[2,-8],d:1700,_ret:1},
+  ]},
+  deadBug:{vb:'0 105 200 92',view:'side',base:{hip:[112,176],t:-90},props:['mat'],frames:[
+    {fL:[147,142],fR:[149,142],hL:[69,131],hR:[71,131],h:200},
+    {fL:[147,142],fR:[183,168],hL:[24,170],hR:[71,131],d:1000,h:250},
+    {fL:[147,142],fR:[149,142],hL:[69,131],hR:[71,131],d:900,h:200},
+    {fL:[183,168],fR:[149,142],hL:[69,131],hR:[24,170],d:1000,h:250},
+  ]},
+
+  /* Saturday */
+  thruster:{view:'side',base:{fL:[97,G],fR:[103,G],b:'C'},frames:[
+    {hip:[100,116],t:0,hL:{s:[9,2]},hR:{s:[11,2]},bo:[0,9],h:200},
+    {hip:[86,152],t:28,hL:{s:[9,2]},hR:{s:[11,2]},bo:[0,9],d:1000,h:150},
+    {hip:[100,116],t:0,hL:{s:[1,-46]},hR:{s:[3,-46]},bo:[-8,4],d:650,h:350},
+    {hip:[100,116],t:0,hL:{s:[9,2]},hR:{s:[11,2]},bo:[0,9],d:650},
+  ]},
+  cossack:{view:'front',base:{fL:[58,G],fR:[142,G],hL:{s:[10,5]},hR:{s:[-10,5]},eL:{s:[2,24]},eR:{s:[-2,24]},b:'C',bo:[0,9],bz:1},frames:[
+    {hip:[100,121],h:200},
+    {hip:[70,160],kL:[50,147],d:1100,h:300},
+    {hip:[100,121],d:900,h:150},
+    {hip:[130,160],kR:[150,147],d:1100,h:300},
+    {hip:[100,121],d:900},
+  ]},
+  twistLunge:{view:'side',base:{...GOB,t:0},frames:[
+    {hip:[100,116],fL:[97,G],fR:[103,G],h:200},
+    {hip:[84,150],fL:[38,183],fR:[104,G],d:900,h:50},
+    {hip:[84,150],fL:[38,183],fR:[104,G],sw:9,hL:{s:[15,14]},hR:{s:[17,14]},d:500,h:300},
+    {hip:[84,150],fL:[38,183],fR:[104,G],sw:0,d:500,h:50},
+    {hip:[100,116],fL:[97,G],fR:[103,G],d:900},
+  ]},
+
+  /* Wed / Sun */
+  walk:{view:'side',base:{t:4},props:['arrows'],frames:[
+    {hip:[100,117],fR:[119,G],fL:[82,G],hR:{s:[-12,42]},hL:{s:[14,42]},h:0,d:330},
+    {hip:[100,114],fR:[101,G],fL:[101,172],hR:{s:[1,45]},hL:{s:[1,45]},h:0,d:330},
+    {hip:[100,117],fR:[82,G],fL:[119,G],hR:{s:[14,42]},hL:{s:[-12,42]},h:0,d:330},
+    {hip:[100,114],fR:[101,172],fL:[101,G],hR:{s:[1,45]},hL:{s:[1,45]},h:0,d:330},
+  ]},
+  rest:{vb:'0 118 200 79',view:'side',base:{hip:[118,176],t:-90,fL:[184,183],fR:[186,183],hL:[100,182],hR:[102,181],eL:[86,183],eR:[88,182]},props:['mat','zzz'],frames:[
+    {h:200,d:1400},{t:-87,hd:-3,h:200,d:1400},
+  ]},
+};
+
+/* ================= Plan content ================= */
+const DAYS = [
+ {key:'mon',name:'Monday',focus:'Arms — biceps, triceps, chest',moves:[
+   ['pullover','Pullover','10','Ribs down, go slow. Stop where your shoulders stop, not where the floor is.'],
+   ['curlHalo','Curl into halo','10','Curl it up clean, then circle it close to your head. Don\'t let the halo turn into a swing.'],
+   ['dip','Tricep dip','10','Elbows point back, not out. Shoulders down away from your ears. (Shown off a sturdy chair or step.)'],
+   ['throwOver','Throw over','10','Control both directions — the catch is the part that builds you, not the throw.'],
+   ['hornCurl','Horn curl','10','Squeeze the horns the whole set. That grip tension is half the exercise.'],
+ ],tip:['Control, not speed','Short list, so rounds add up fast. Before chasing more rounds, slow every rep down.']},
+ {key:'tue',name:'Tuesday',focus:'Back + hinge — lats, traps, hamstrings, glutes',moves:[
+   ['row','Bent-over row','10 each arm','Hinge forward, flat back. Pull to your hip, not your chest.'],
+   ['deadlift','Deadlift','10','Chest up, push the floor away. Rounding to reach the bell? Set it on a book first.'],
+   ['ballisticRow','Ballistic row','10 each arm','The hips start it, the arm finishes it. Don\'t yank with the shoulder.'],
+   ['shrug','Shrug','15 each side','Straight up, no rolling. Pause at the top.'],
+   ['goodMorning','Goblet good morning','10','A hinge with soft knees. Hips travel back, spine stays long. Always go light.'],
+   ['renegade','Renegade row','10 each side','Plank first, row second. If your hips twist, widen your feet.'],
+ ],tip:['Learn the hinge first','Stand a foot from a wall and push your hips back until they touch it, then stand up. That\'s the pattern behind the deadlift, good morning and ballistic row. The round ends the moment your spine rounds.']},
+ {key:'wed',name:'Wednesday',focus:'Active recovery — no bell, but move',rest:'wed'},
+ {key:'thu',name:'Thursday',focus:'Chest + shoulders',moves:[
+   ['floorPress','Floor press','10 each arm','Elbow at about 45°, triceps touch the floor, then press. Don\'t flare it straight out.'],
+   ['hornLift','Horn lift','10','Crush the horns together the entire time. The squeeze is the work, not the weight.'],
+   ['liftoff','Liftoff pushup','10 each side','One hand on the bell, one on the floor. Lower under control, then lift the floor hand. Hips stay square.'],
+   ['halo','Halo','10 alternating','Circles close to your head, alternating direction each rep. Everything below the neck stays still.'],
+   ['press','Overhead press','10 each arm','Ribs down, glutes tight. Press up, not forward.'],
+ ],tip:['The combo that makes this day','Go straight from horn lifts into liftoff pushups with no rest — the squeeze pre-tires your chest, then the pushup hits it again.']},
+ {key:'fri',name:'Friday',focus:'Core + conditioning',moves:[
+   ['swing','Two-hand swing','20','Hips back, not down — a hinge, not a squat. The bell floats; your arms don\'t lift it.'],
+   ['highPull','High pull','10 each arm','A swing that stops at chest height. Elbow leads.'],
+   ['situpPress','Sit-up to press','12','Bell at your chest, sit all the way up, press at the top. Feet stay down. Lower slowly.'],
+   ['deadBug','Dead bug','10 each side','Low back pressed into the floor the whole time. Opposite arm and leg reach out. Slow.'],
+ ],tip:['Engine day','If the sit-up bothers your lower back, swap it for a 30-second hollow hold with the bell pressed up. If you ever only get one day a week, make it this one.']},
+ {key:'sat',name:'Saturday',focus:'Legs — quads, glutes, adductors',moves:[
+   ['thruster','Squat into goblet thruster','10','Stand up hard and let that drive push the bell overhead. One movement, not two.'],
+   ['cossack','Cossack squat','10 each side','Sit into one hip, other leg straight, heels down if you can. Go shallow at first.'],
+   ['halo','Halo','10 each direction','Circles close to your head. Everything below the neck stays still.'],
+   ['twistLunge','Twisted reverse lunge','8 each leg','Step back, rotate over the front leg, back knee straight down. Control the twist — don\'t fling it.'],
+ ],tip:['Scale it down, always','Squat to a chair, shorten the range, or halve the reps. The easier version done right beats the hard version done wrong.']},
+ {key:'sun',name:'Sunday',focus:'Rest',rest:'sun'},
+];
+
+/* ================= Screen wake lock ================= */
+const wake=(()=>{
+  const timers=new Set(), btn=document.getElementById('keepAwake'), KEY='onebell.keepAwake';
+  let supported=false;
+  try{ supported=!!(navigator.wakeLock&&typeof navigator.wakeLock.request==='function'); }catch(e){}
+  if(!supported) return {timer(){}};
+
+  let manual=false, sentinel=null, pending=false;
+  try{ manual=localStorage.getItem(KEY)==='1'; }catch(e){}
+  const wanted=()=>manual||timers.size>0;
+
+  async function sync(){
+    try{
+      if(!wanted()){
+        const s=sentinel; sentinel=null;
+        if(s) await s.release();
+        return;
+      }
+      if(sentinel||pending||document.visibilityState!=='visible') return;
+      pending=true;
+      let s;
+      try{ s=await navigator.wakeLock.request('screen'); } finally { pending=false; }
+      if(!wanted()||sentinel){ await s.release(); return; }
+      sentinel=s;
+      s.addEventListener('release',()=>{ if(sentinel===s) sentinel=null; });
+    }catch(e){}
+  }
+  const safeSync=()=>{ try{ sync().catch(()=>{}); }catch(e){} };
+
+  const paint=()=>{
+    btn.setAttribute('aria-pressed',manual);
+    btn.querySelector('.st').textContent=manual?'On':'Off';
+  };
+  btn.hidden=false; paint();
+  btn.onclick=()=>{
+    manual=!manual; paint();
+    try{ localStorage.setItem(KEY,manual?'1':'0'); }catch(e){}
+    safeSync();
+  };
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') safeSync(); });
+  document.addEventListener('pointerdown',()=>{ if(wanted()&&!sentinel) safeSync(); },{passive:true});
+  safeSync();
+
+  return {timer(id,running){
+    try{ running?timers.add(id):timers.delete(id); }catch(e){}
+    safeSync();
+  }};
+})();
+
+/* ================= Build UI ================= */
+const tabsEl=document.getElementById('tabs'), mainEl=document.getElementById('main');
+const players=[]; // {svg, P, panel}
+const prepped={};
+const getP=k=>prepped[k]||(prepped[k]=prep(EX[k]));
+
+function animCard(key,title,reps,cue,num){
+  const c=document.createElement('div'); c.className='card';
+  c.innerHTML=`<svg viewBox="${(EX[key]&&EX[key].vb)||'0 8 200 187'}" role="img" aria-label="${title} animation"></svg>
+    <div class="txt"><div class="row"><h4>${num?`<span class="num">${num}</span>`:''}${title}</h4>${reps?`<span class="reps">${reps}</span>`:''}</div>${cue?`<p>${cue}</p>`:''}</div>`;
+  return c;
+}
+function timerEl(){
+  const t=document.createElement('div'); t.className='timer';
+  t.innerHTML=`<span class="clock">20:00</span><button class="go">Start</button><button class="rs">Reset</button>
+    <span class="rounds">Rounds <button class="mn">−</button><b>0</b><button class="pl">+</button></span>`;
+  let left=1200, run=false, iv=null, rounds=0;
+  const clock=t.querySelector('.clock'), go=t.querySelector('.go'), rb=t.querySelector('b');
+  const show=()=>clock.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+  const wid=Symbol('timer');
+  go.onclick=()=>{run=!run;go.textContent=run?'Pause':'Start';
+    if(run){iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);run=false;go.textContent='Done!';wake.timer(wid,false);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}},1000);}
+    else clearInterval(iv);
+    wake.timer(wid,run);};
+  t.querySelector('.rs').onclick=()=>{clearInterval(iv);run=false;left=1200;go.textContent='Start';show();wake.timer(wid,false);};
+  t.querySelector('.pl').onclick=()=>{rounds++;rb.textContent=rounds;};
+  t.querySelector('.mn').onclick=()=>{rounds=Math.max(0,rounds-1);rb.textContent=rounds;};
+  return t;
+}
+DAYS.forEach((d,i)=>{
+  const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab');
+  b.innerHTML=`${d.name.slice(0,3)}<small>${d.rest?(d.key==='wed'?'Move':'Rest'):d.focus.split(' —')[0]}</small>`;
+  b.onclick=()=>select(i); tabsEl.appendChild(b);
+  const p=document.createElement('section'); p.className='panel';
+  p.innerHTML=`<div class="dayhead"><div><h2>${d.name}</h2><div class="focus">${d.focus}</div></div>
+    <span class="pill">${d.rest?(d.key==='wed'?'NO BELL':'REST'):'AMRAP · 20 MIN'}</span></div>`;
+  if(!d.rest){
+    p.insertAdjacentHTML('beforeend',`<div class="rule"><b>THE ONE RULE</b>When your form breaks, the round is over. Three clean rounds beat five ugly ones.</div>`);
+    p.appendChild(timerEl());
+    p.insertAdjacentHTML('beforeend',`<h3 class="sec">Warm-up · 2–3 min, before the clock</h3>`);
+    const w=document.createElement('div'); w.className='warm';
+    w.appendChild(animCard('jacks','Jumping jacks','30'));
+    w.appendChild(animCard('pushup','Pushups','20'));
+    w.children[0].dataset.k='jacks'; w.children[1].dataset.k='pushup';
+    p.appendChild(w);
+    p.insertAdjacentHTML('beforeend',`<h3 class="sec">The circuit · repeat until 20:00</h3>`);
+    const g=document.createElement('div'); g.className='grid';
+    d.moves.forEach((m,n)=>{const c=animCard(m[0],m[1],m[2],m[3],n+1);c.dataset.k=m[0];g.appendChild(c);});
+    p.appendChild(g);
+    p.insertAdjacentHTML('beforeend',`<div class="tip"><b>${d.tip[0]}</b>${d.tip[1]}</div>
+      <div class="tip"><b>Cool-down · 2 min</b>Walk it off for a minute, then stretch whatever's loudest.</div>`);
+  } else if(d.rest==='wed'){
+    const g=document.createElement('div'); g.className='grid';
+    const c=animCard('walk','Just move','20+ min','The bell gets the day off — you don\'t. This gives your shoulders and lower back a break before Thursday and Saturday.');
+    c.dataset.k='walk'; g.appendChild(c); p.appendChild(g);
+    p.insertAdjacentHTML('beforeend',`<div class="tip"><b>Find your version</b>It doesn't have to be a workout — just movement you'll actually do.
+      <ul class="opts"><li>A walk outside, even twenty minutes</li><li>A sport you already like (Garrett plays basketball)</li><li>A bike ride, a swim, a hike</li><li>Yard work, honestly</li><li>Anything that gets your step count up</li></ul></div>`);
+  } else {
+    const g=document.createElement('div'); g.className='grid';
+    const c=animCard('rest','Full rest','','Recover. Missed a day this week? Don\'t make it two — shake it off and go again tomorrow.');
+    c.dataset.k='rest'; g.appendChild(c); p.appendChild(g);
+    p.insertAdjacentHTML('beforeend',`<div class="tip"><b>Only managing three days?</b>Monday: run Monday's page. Wednesday: run Thursday's page. Friday: pick two moves from Tuesday and two from Saturday. Three days a week forever beats five days for a month.</div>
+      <div class="tip"><b>Know it's working</b>Track rounds, not the scale. When your rounds stop climbing, go up a bell — not before, and not on everything at once.</div>`);
+  }
+  mainEl.appendChild(p);
+  p.querySelectorAll('.card').forEach(c=>players.push({svg:c.querySelector('svg'),key:c.dataset.k,panel:p,off:Math.random()*400}));
+});
+
+let current=0;
+function select(i){
+  current=i;
+  [...tabsEl.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  [...mainEl.children].forEach((p,j)=>p.classList.toggle('on',j===i));
+  tabsEl.children[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  try{history.replaceState(null,'','#'+DAYS[i].key)}catch(e){}
+}
+const hashIdx=DAYS.findIndex(d=>'#'+d.key===location.hash);
+select(hashIdx>=0?hashIdx:(new Date().getDay()+6)%7);
+
+function tick(now){
+  const panel=mainEl.children[current];
+  for(const pl of players){
+    if(pl.panel!==panel) continue;
+    const P=getP(pl.key);
+    pl.svg.innerHTML=drawSkel(frameAt(P,now+pl.off),P.ex.props,now);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+// offline support when installed (ignored where service workers aren't allowed)
+try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+// expose for previews
+window.__render=(key,t)=>{const P=getP(key);return drawSkel(frameAt(P,t),P.ex.props,t);};
+window.__total=k=>getP(k).total;
+</script>
+</body>
+</html>
